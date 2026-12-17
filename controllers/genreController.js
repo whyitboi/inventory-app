@@ -1,6 +1,6 @@
 import * as genreQuery from "../db/queries/genres.js";
 import { validationResult, matchedData, body, param } from "express-validator";
-import { CustomNotFoundError } from "../errors/CustomErrors.js";
+import { ConflictError, CustomNotFoundError } from "../errors/CustomErrors.js";
 
 const MAX_INT = 9999999; //change later
 
@@ -56,12 +56,23 @@ export const postNewGenre = [
     if (!errors.isEmpty()) {
       return res.status(400).render("new", {
         title: page.text,
+        genre: { id: req.params.genreId, name: req.body.name },
         errors: errors.array(),
-        name: req.body.name,
       });
     }
     const { name } = matchedData(req);
-    await genreQuery.insertGenre(name);
+    try {
+      await genreQuery.insertGenre(name);
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        return res.status(409).render("new", {
+          title: page.text,
+          genre: { name },
+          errors: [{ msg: error.message }],
+        });
+      }
+      throw error;
+    }
     res.redirect("/");
   },
 ];
@@ -88,16 +99,26 @@ export const postEditGenre = [
     const page = req.app.locals.links.find((link) => link.href === "/genre");
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res
-        .status(400)
-        .render("new", {
-          title: page.text,
-          genre: { id: req.params.genreId, name: req.body.name },
-          errors: errors.array(),
-        });
+      return res.status(400).render("new", {
+        title: page.text,
+        genre: { id: req.params.genreId, name: req.body.name },
+        errors: errors.array(),
+      });
     }
     const { genreId, name } = matchedData(req);
-    await genreQuery.updateGenre(genreId, name);
+
+    try {
+      await genreQuery.updateGenre(genreId, name);
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        return res.status(409).render("new", {
+          title: page.text,
+          genre: { id: req.params.genreId, name },
+          errors: [{ msg: error.message }],
+        });
+      }
+      throw error;
+    }
     res.redirect("/");
   },
 ];

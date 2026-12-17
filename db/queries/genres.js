@@ -1,3 +1,4 @@
+import { ConflictError } from "../../errors/CustomErrors.js";
 import { pool } from "../pool.js";
 
 export async function getAllGenres() {
@@ -25,11 +26,23 @@ export async function getBooksByGenreId(id) {
 }
 
 export async function insertGenre(name) {
-  await pool.query(`INSERT INTO genres (name) VALUES ($1)`, [name]);
+  try {
+    await pool.query(`INSERT INTO genres (name) VALUES ($1)`, [name]);
+  } catch (error) {
+    if ((error.code = "23505"))
+      throw new ConflictError("That genre already exists", { cause: error });
+  }
+  throw error;
 }
 
 export async function updateGenre(id, name) {
-  await pool.query(`UPDATE genres SET name = $1 WHERE id = $2`, [name, id]);
+  try {
+    await pool.query(`UPDATE genres SET name = $1 WHERE id = $2`, [name, id]);
+  } catch (error) {
+    if ((error.code = "23505"))
+      throw new ConflictError("That genre already exists", { cause: error });
+  }
+  throw error;
 }
 
 export async function deleteGenre(id) {
