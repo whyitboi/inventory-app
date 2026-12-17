@@ -1,7 +1,7 @@
 import express from "express";
 import { format } from "date-fns";
 
-import { CustomNotFoundError } from "./errors/CustomNotFoundErrors.js";
+import { CustomNotFoundError } from "./errors/CustomErrors.js";
 import { indexRouter } from "./routes/indexRouter.js";
 import path from "node:path";
 

@@ -113,29 +113,29 @@ export async function updateBook(
   try {
     await client.query("BEGIN");
 
-    client.query(
+    await client.query(
       `UPDATE books SET title = $1, isbn = $2, year_published = $3, price = $4, stock = $5, publisher_id = $6
         WHERE id = $7`,
       [title, isbn, yearPublished, price, stock, publisherId, id],
     );
 
     //Delete from book_authors look-up
-    client.query(`DELETE FROM book_authors WHERE book_id = $1`, [id]);
+    await client.query(`DELETE FROM book_authors WHERE book_id = $1`, [id]);
 
     //then re-insert
     for (const authorId of authorIds) {
-      client.query(
-        `INSERT INTO book_authors (book_id, author-id) VALUES ($1, $2)`,
+      await client.query(
+        `INSERT INTO book_authors (book_id, author_id) VALUES ($1, $2)`,
         [id, authorId],
       );
     }
 
     //Delete from book_genres
-    client.query(`DELETE FROM book_genres WHERE book_id = $1`, [id]);
+    await client.query(`DELETE FROM book_genres WHERE book_id = $1`, [id]);
 
     //then re-insert
     for (const genreId of genreIds) {
-      client.query(
+      await client.query(
         `INSERT INTO book_genres (book_id, genre_id) VALUES ($1, $2)`,
         [id, genreId],
       );
@@ -145,7 +145,9 @@ export async function updateBook(
   } catch (error) {
     await client.query("ROLLBACK");
     if (error.code === "23505" && error.constraint === "books_isbn_key")
-      throw new ConflictError("A book with this ISBN already exists");
+      throw new ConflictError("A book with this ISBN already exists", {
+        cause: error,
+      });
     throw error;
   } finally {
     client.release();
