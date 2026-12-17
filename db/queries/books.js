@@ -45,3 +45,34 @@ export async function getGenresByBookId(id) {
   );
   return rows;
 }
+
+/*-------------Write queries-------------*/
+
+export async function inserstBook({
+  title,
+  isbn,
+  yearPublished,
+  price,
+  stock,
+  publisherId,
+  authorIds,
+  genreIds,
+}) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await pool.query(
+      `INSERT INTO books (title, isbn, year_published, price, stock, publisher_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [title, isbn, yearPublished, price, stock, publisherId],
+    );
+  } catch (error) {
+  } finally {
+    client.release();
+  }
+}
+
+export async function updateBook(id, book) {}
+
+export async function deltebook(id) {
+  await pool.query(`DELETE FROM books WHERE id = $1`, [id]);
+}
