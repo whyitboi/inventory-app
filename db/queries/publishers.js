@@ -14,11 +14,10 @@ export async function getPublishersById(id) {
 
 export async function getBooksByPublisherId(id) {
   const { rows } = await pool.query(
-    `SELECT b.*, p.name
-        FROM books b
-        JOIN publisher p ON b.publisher_id = p.id
-        WHERE id = $1
-        ORDER BY b.title`,
+    `SELECT *
+        FROM books
+        WHERE publisher_id = $1
+        ORDER BY title`,
     [id],
   );
   return rows;
