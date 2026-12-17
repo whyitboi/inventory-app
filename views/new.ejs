@@ -1,0 +1,13 @@
+<%- include('components/header')%>
+<main>
+  <h2><%= title%></h2>
+  <% if(locals.errors){%>
+  <ul>
+    <% errors.forEach((error) => {%>
+    <li><%= error.msg%></li>
+    <%})%>
+  </ul>
+  <%}%>
+  <%- include('components/form')%>
+</main>
+<%- include('components/footer')%>

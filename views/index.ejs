@@ -1,0 +1,16 @@
+<%- include('components/header', {})%>
+<main>
+  <ul>
+    <% messages.forEach((message)=>{%>
+    <li>
+      <h3><%= message.username%></h3>
+      <p><%= message.text%></p>
+      <time datetime="<%= message.added.toISOString() %>"
+        ><%= formatDate(message.added)%></time
+      >
+      <a href="/messages/<%= message.id%>">Open</a>
+    </li>
+    <%})%>
+  </ul>
+</main>
+<%- include('components/footer', {})%>

@@ -1,0 +1,62 @@
+/* whyitboi signature*/
+.whyitboi-signature {
+  --wib-red: #c2402f;
+  --wib-gold: #efc94c;
+  --wib-green: #5f8f2f;
+  --wib-size: 2.5rem;
+
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.4rem;
+  border-radius: 999px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.whyitboi-signature:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.whyitboi-signature:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.whyitboi-signature img {
+  display: block;
+  width: var(--wib-size);
+  height: var(--wib-size);
+  object-fit: contain;
+}
+
+/* The stripe sits under the name without pushing the text up,
+   so the text stays centred on the avatar */
+.whyitboi-signature span {
+  display: inline-block;
+  padding-block: 0.2em;
+}
+
+.whyitboi-signature strong {
+  font-weight: 700;
+  padding-bottom: 3px;
+  background: linear-gradient(
+      90deg,
+      var(--wib-red) 0 33.3%,
+      var(--wib-gold) 33.3% 66.6%,
+      var(--wib-green) 66.6%
+    )
+    bottom / 100% 2px no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whyitboi-signature {
+    transition: none;
+  }
+}

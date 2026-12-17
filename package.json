@@ -1,0 +1,34 @@
+{
+  "name": "mini-message-board",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --env-file=.env --watch app.js",
+    "seed": "node --env-file=.env db/populate.js",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whyitboi/mini-message-board.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/whyitboi/mini-message-board/issues"
+  },
+  "homepage": "https://github.com/whyitboi/mini-message-board#readme",
+  "dependencies": {
+    "date-fns": "^4.4.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "prettier-plugin-ejs": "^1.0.4"
+  }
+}

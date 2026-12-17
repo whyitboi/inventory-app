@@ -1,0 +1,10 @@
+<%- include('components/header', {})%>
+<main>
+  <h2><%= title%></h2>
+  <article>
+    <h3><%= message.username%></h3>
+    <p><%= message.text%></p>
+    <time><%= formatDate(message.added) %></time>
+  </article>
+</main>
+<%- include('components/footer', {})%>

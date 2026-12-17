@@ -1,0 +1,43 @@
+import express from "express";
+import { format } from "date-fns";
+
+import { CustomNotFoundError } from "./errors/CustomNotFoundErrors.js";
+import { indexRouter } from "./routes/indexRouter.js";
+import path from "node:path";
+
+const port = process.env.PORT ?? 8080;
+const hostName = "localhost";
+const app = express();
+const assetPath = path.join(import.meta.dirname, "public");
+app.use(express.static(assetPath));
+app.use(express.urlencoded({ extended: true }));
+
+app.locals.formatDate = (date) => format(date, "dd MMM yyyy h:mm a");
+
+//nav links
+app.locals.links = [
+  { href: "/", text: "Home" },
+  { href: "/new", text: "New message" },
+];
+
+//Views setting
+app.set("views", path.join(import.meta.dirname, "views"));
+app.set("view engine", "ejs");
+
+//Routers
+app.use("/", indexRouter);
+
+//Start server
+app.listen(port, (error) => {
+  if (error) throw new Error(error.message);
+  console.log(`Server has started at ${hostName}:${port}`);
+});
+
+app.use((req, res) => {
+  throw new CustomNotFoundError("Page not found");
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.statusCode || 500).send(err.message);
+});
