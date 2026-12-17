@@ -1,11 +1,11 @@
-import { pool } from "../pool";
+import { pool } from "../pool.js";
 
 export async function getAllPublishers() {
   const { rows } = await pool.query(`SELECT * FROM publishers ORDER BY name`);
   return rows;
 }
 
-export async function getPublishersById(id) {
+export async function getPublisherById(id) {
   const { rows } = await pool.query(`SELECT * FROM publishers WHERE id = $1`, [
     id,
   ]);
