@@ -60,11 +60,27 @@ export async function inserstBook({
 }) {
   const client = await pool.connect();
   try {
-    await client.query("BEGIN");
-    await pool.query(
+    const { rows } = await client.query(
       `INSERT INTO books (title, isbn, year_published, price, stock, publisher_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [title, isbn, yearPublished, price, stock, publisherId],
     );
+    const bookId = rows[0].id;
+
+    //Loop for authorIds
+    for (const authorId of authorIds) {
+      await client.query(
+        `INSERT INTO book_authors (book_id, author_id) VALUES ($1, $2)`,
+        [bookId, authorId],
+      );
+    }
+
+    //Loop for generIds
+    for (const genreId of genreIds) {
+      await client.query(
+        `INSERT INTO book_genres (book_id, genre_id) VALUES ($1, $2)`,
+        [bookId, genreId],
+      );
+    }
   } catch (error) {
   } finally {
     client.release();
