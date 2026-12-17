@@ -1,7 +1,7 @@
 import { pool } from "../pool.js";
 
 export async function getAllGenres() {
-  const { rows } = await pool.query("SELECT * FROM genres ORDER BY id");
+  const { rows } = await pool.query("SELECT * FROM genres ORDER BY name");
   return rows;
 }
 
@@ -14,7 +14,7 @@ export async function getGenreById(id) {
 export async function getBooksByGenreId(id) {
   const { rows } = await pool.query(
     `SELECT b.*, g.name AS genre_name 
-    FROM books b, 
+    FROM books b 
     JOIN book_genres bg ON b.id = bg.book_id 
     JOIN genres g ON bg.genre_id = g.id 
     WHERE g.id = $1 
@@ -28,12 +28,9 @@ export async function insertGenre(name) {
 }
 
 export async function updateGenre(id, name) {
-  await pool.query(`INSERT INTO genres (name) VALUES ($1) WHERE id = $2`, [
-    name,
-    id,
-  ]);
+  await pool.query(`UPDATE genres SET name = $1 WHERE id = $2`, [name, id]);
 }
 
 export async function deleteGenre(id) {
-  await pool.query("DELETE FROM genres WHERE id = $1", [id]);
+  await pool.query(`DELETE FROM genres WHERE id = $1`, [id]);
 }
