@@ -13,7 +13,7 @@ export async function getBookById(id) {
   const { rows } = await pool.query(
     `SELECT b.*, p.name AS publisher_name
         FROM books b
-        LEFT JOIN publishers p ON b.publisher_id = publishers.id
+        JOIN publishers p ON b.publisher_id = publishers.id
         WHERE b.id = $1`,
     [id],
   );
