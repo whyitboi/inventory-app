@@ -21,6 +21,7 @@ export async function getBooksByGenreId(id) {
     ORDER BY b.title`,
     [id],
   );
+  return rows;
 }
 
 export async function insertGenre(name) {
