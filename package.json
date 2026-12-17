@@ -1,5 +1,5 @@
 {
-  "name": "mini-message-board",
+  "name": "inventory-app",
   "version": "1.0.0",
   "description": "",
   "main": "app.js",
@@ -11,16 +11,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/whyitboi/mini-message-board.git"
+    "url": "git+https://github.com/whyitboi/inventory-app.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/whyitboi/mini-message-board/issues"
+    "url": "https://github.com/whyitboi/inventory-app/issues"
   },
-  "homepage": "https://github.com/whyitboi/mini-message-board#readme",
+  "homepage": "https://github.com/whyitboi/inventory-app#readme",
   "dependencies": {
     "date-fns": "^4.4.0",
     "ejs": "^7.0.2",
