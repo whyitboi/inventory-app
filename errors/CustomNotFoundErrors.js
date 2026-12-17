@@ -5,3 +5,11 @@ export class CustomNotFoundError extends Error {
     this.name = "NotFoundError";
   }
 }
+
+export class ConflictError extends Error {
+  constructor(message, options) {
+    super(message, options);
+    this.statusCode = 409;
+    this.name = "ConflictError";
+  }
+}

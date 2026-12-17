@@ -1,3 +1,4 @@
+import { ConflictError } from "../../errors/CustomNotFoundErrors.js";
 import { pool } from "../pool.js";
 
 /*-------------Read queries-------------*/
@@ -60,6 +61,7 @@ export async function inserstBook({
 }) {
   const client = await pool.connect();
   try {
+    await client.query("BEGIN");
     const { rows } = await client.query(
       `INSERT INTO books (title, isbn, year_published, price, stock, publisher_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [title, isbn, yearPublished, price, stock, publisherId],
@@ -81,7 +83,14 @@ export async function inserstBook({
         [bookId, genreId],
       );
     }
+    await client.query("COMMIT");
   } catch (error) {
+    await client.query("ROLLBACK");
+    if (error.code === "23505" && error.constraint === "books_isbn_key")
+      throw new ConflictError("A book with this ISBN already exists", {
+        cause: error,
+      });
+    throw error;
   } finally {
     client.release();
   }
