@@ -1,0 +1,105 @@
+import * as genreQuery from "../db/queries/genres.js";
+import { validationResult, matchedData, body, param } from "express-validator";
+import { CustomNotFoundError } from "../errors/CustomErrors.js";
+
+const MAX_INT = 9999999; //change later
+const page = req.app.locals.links.find((link) => link.text === "Genres");
+
+const validateGenreId = [
+  param("genreId").isInt({ min: 1, max: MAX_INT }).toInt(),
+];
+
+const validateGenre = [
+  body("name")
+    .trim()
+    .notEmpty()
+    .withMessage("Genre cannot be empty")
+    .isLength({ min: 4, max: 30 })
+    .withMessage("Genre name must be between 3-30 characters"),
+];
+
+export const getGenres = async (req, res) => {
+  const genres = await genreQuery.getAllGenres();
+  res.render("genre", {
+    title: page.text,
+    genres,
+  });
+};
+
+export const getGenre = [
+  validateGenreId,
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      res.status(404);
+      throw new CustomNotFoundError("Genre not found");
+    }
+    const { genreId } = matchedData(req);
+    const genre = await genreQuery.getBooksByGenreId(genreId);
+    if (!genre) throw new CustomNotFoundError("Genre not found");
+    res.render("genre", { title: page.text, genre });
+  },
+];
+
+export const getNewGenre = (req, res) => {
+  res.render("new", { title: page.text }); //new will be the form. Form can be a reusable component for later
+};
+
+export const postNewGenre = [
+  validateGenre,
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).render("new", {
+        title: page.text,
+        errors: errors.array(),
+        name: req.body.name,
+      });
+    }
+    const { name } = matchedData(req);
+    await genreQuery.insertGenre(name);
+    res.redirect("/");
+  },
+];
+
+export const getEditGenre = [
+  validateGenreId,
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      throw new CustomError("Genre not found");
+    }
+    const { genreId } = matchedData(req);
+    const genre = await genreQuery.getGenreById(genreId);
+    if (!genre) throw new CustomNotFoundError("Genre not found");
+    res.render("new", { title: "Messages details", genre });
+  },
+];
+
+export const postEditGenre = [
+  validateGenre,
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res
+        .status(400)
+        .render("new", { title: page.text, name: req.body.name });
+    }
+    const { name } = matchedData(req);
+    await genreQuery.updateGenre(req.params.id, name);
+    res.redirect("/");
+  },
+];
+
+export const postDeleteGenre = [
+  validateGenreId,
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) throw new CustomNotFoundError("Genre not found");
+
+    const { genreId } = matchedData(req);
+    if (!genreId) throw new CustomNotFoundError("Genre Id not found");
+    await genreQuery.deleteGenre(genreId);
+    res.redirect("/");
+  },
+];

@@ -17,7 +17,10 @@ app.locals.formatDate = (date) => format(date, "dd MMM yyyy h:mm a");
 //nav links
 app.locals.links = [
   { href: "/", text: "Home" },
-  { href: "/new", text: "New message" },
+  { href: "/genre", text: "Genres" },
+  { href: "/book", text: "Books" },
+  { href: "/author", text: "Authors" },
+  { href: "/publisher", text: "Publishers" },
 ];
 
 //Views setting
