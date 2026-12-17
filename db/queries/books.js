@@ -1,4 +1,4 @@
-import { ConflictError } from "../../errors/CustomNotFoundErrors.js";
+import { ConflictError } from "../../errors/CustomErrors.js";
 import { pool } from "../pool.js";
 
 /*-------------Read queries-------------*/
@@ -49,7 +49,7 @@ export async function getGenresByBookId(id) {
 
 /*-------------Write queries-------------*/
 
-export async function inserstBook({
+export async function insertBook({
   title,
   isbn,
   yearPublished,
@@ -96,8 +96,62 @@ export async function inserstBook({
   }
 }
 
-export async function updateBook(id, book) {}
+export async function updateBook(
+  id,
+  {
+    title,
+    isbn,
+    yearPublished,
+    price,
+    stock,
+    publisherId,
+    authorIds,
+    genreIds,
+  },
+) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
 
-export async function deltebook(id) {
+    client.query(
+      `UPDATE books SET title = $1, isbn = $2, year_published = $3, price = $4, stock = $5, publisher_id = $6
+        WHERE id = $7`,
+      [title, isbn, yearPublished, price, stock, publisherId, id],
+    );
+
+    //Delete from book_authors look-up
+    client.query(`DELETE FROM book_authors WHERE book_id = $1`, [id]);
+
+    //then re-insert
+    for (const authorId of authorIds) {
+      client.query(
+        `INSERT INTO book_authors (book_id, author-id) VALUES ($1, $2)`,
+        [id, authorId],
+      );
+    }
+
+    //Delete from book_genres
+    client.query(`DELETE FROM book_genres WHERE book_id = $1`, [id]);
+
+    //then re-insert
+    for (const genreId of genreIds) {
+      client.query(
+        `INSERT INTO book_genres (book_id, genre_id) VALUES ($1, $2)`,
+        [id, genreId],
+      );
+    }
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    if (error.code === "23505" && error.constraint === "books_isbn_key")
+      throw new ConflictError("A book with this ISBN already exists");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function deleteBook(id) {
   await pool.query(`DELETE FROM books WHERE id = $1`, [id]);
 }
