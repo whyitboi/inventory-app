@@ -29,20 +29,20 @@ export async function insertGenre(name) {
   try {
     await pool.query(`INSERT INTO genres (name) VALUES ($1)`, [name]);
   } catch (error) {
-    if ((error.code = "23505"))
+    if (error.code === "23505")
       throw new ConflictError("That genre already exists", { cause: error });
+    throw error;
   }
-  throw error;
 }
 
 export async function updateGenre(id, name) {
   try {
     await pool.query(`UPDATE genres SET name = $1 WHERE id = $2`, [name, id]);
   } catch (error) {
-    if ((error.code = "23505"))
+    if (error.code === "23505")
       throw new ConflictError("That genre already exists", { cause: error });
+    throw error;
   }
-  throw error;
 }
 
 export async function deleteGenre(id) {
