@@ -56,7 +56,7 @@ export const postNewGenre = [
     if (!errors.isEmpty()) {
       return res.status(400).render("new", {
         title: page.text,
-        genre: { id: req.params.genreId, name: req.body.name },
+        genre: { name: req.body.name },
         errors: errors.array(),
       });
     }
