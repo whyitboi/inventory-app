@@ -1,0 +1,18 @@
+<form method="POST" action="/new">
+  <fieldset>
+    <label for="name">
+      <%= label%>
+      <input
+        type="text"
+        name="name"
+        id="name"
+        minlength="<%= minlength%>"
+        maxlength="<%= maxlength%>"
+        value='<%= lvalue %>'
+        required
+      />
+    </label>
+  </fieldset>
+
+  <button type="submit">Save</button>
+</form>
