@@ -15,8 +15,8 @@ const validateBook = [
     .trim()
     .notEmpty()
     .withMessage("Title cannot be empty")
-    .isLength({ min: 3, max: 255 })
-    .withMessage("Title must be between 3-255 characters"),
+    .isLength({ min: 2, max: 255 })
+    .withMessage("Title must be between 2-255 characters"),
   body("isbn")
     .optional({ values: "falsy" })
     .customSanitizer((value) => value.replace(/[-\s]/g, "")) //handles - snd whitespace
@@ -26,15 +26,15 @@ const validateBook = [
     .trim()
     .optional({ values: "falsy" })
     .isInt({ min: 1000, max: new Date().getFullYear() })
-    .toInt()
-    .withMessage("Year cannot less then 1000 or greater than this year"),
+    .withMessage("Year cannot less then 1000 or greater than this year")
+    .toInt(),
   body("price")
     .isFloat({ min: 0, max: 9999.99 })
     .withMessage("Price must be between 0.0 and 9999.99")
     .toFloat(),
   body("stock")
     .isInt({ min: 0, max: 100000 })
-    .withMessage("Stock must be at least 0")
+    .withMessage("Stock must be between 0-100000")
     .toInt(),
   body("publisherId").optional({ values: "falsy" }).isInt({ min: 1 }).toInt(),
   body("authorIds")
@@ -43,11 +43,7 @@ const validateBook = [
     .withMessage("Choose at least one author"),
   body("authorIds.*").isInt({ min: 1 }).toInt(),
   body("genreIds").customSanitizer((value) => [].concat(value ?? [])),
-  body("genreIds.*")
-    .isInt({ min: 1 })
-    .withMessage("Choose at least one genre")
-    .toInt(),
-  ,
+  body("genreIds.*").isInt({ min: 1 }).toInt(),
 ];
 
 /*------------Helper function-------------*/
@@ -77,9 +73,17 @@ export const getBook = [
     }
     const { bookId } = matchedData(req);
     const book = await bookQuery.getBookById(bookId);
+    if (!book) throw new CustomNotFoundError("Book not found");
+
     const authors = await bookQuery.getAuthorsByBookId(bookId);
     const genres = await bookQuery.getGenresByBookId(bookId);
 
     res.render("book/details", { title: page.text, book, authors, genres });
   },
 ];
+
+export const getNewBook = (req, res) => {
+  const page = req.app.locals.links.find((link) => link.text === "Books");
+  const formOptions = getFormOptions();
+  res.render("book/form", { title: page.text, formOptions });
+};
