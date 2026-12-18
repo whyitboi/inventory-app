@@ -2,7 +2,7 @@ import * as genreQuery from "../db/queries/genres.js";
 import { validationResult, matchedData, body, param } from "express-validator";
 import { ConflictError, CustomNotFoundError } from "../errors/CustomErrors.js";
 
-const MAX_INT = process.env.MAX_INT; //change later
+const MAX_INT = 9999999; //change later
 
 const validateGenreId = [
   param("genreId").isInt({ min: 1, max: MAX_INT }).toInt(),

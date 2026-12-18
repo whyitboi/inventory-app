@@ -2,7 +2,7 @@ import * as publisherQuery from "../db/queries/publishers.js";
 import { param, body, validationResult, matchedData } from "express-validator";
 import { ConflictError, CustomNotFoundError } from "../errors/CustomErrors.js";
 
-const MAX_INT = process.env.MAX_INT;
+const MAX_INT = 9999999;
 
 const validatePublisherId = [
   param("publisherId").isInt({ min: 1, max: MAX_INT }).toInt(),
