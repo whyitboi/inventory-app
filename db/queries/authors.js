@@ -40,7 +40,7 @@ export async function deleteAuthor(id) {
   } catch (error) {
     if (error.code === "23503")
       throw new ConflictError(
-        "Remove or reasign this author's books before deleting",
+        "Remove or reassign this author's books before deleting",
         { cause: error },
       );
     throw error;

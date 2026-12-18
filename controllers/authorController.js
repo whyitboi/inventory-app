@@ -14,7 +14,7 @@ const validateAuthor = [
     .notEmpty()
     .withMessage("Author cannot be empty")
     .isLength({ min: 2, max: 255 })
-    .withMessage("Author name must be between 4-255 characters"),
+    .withMessage("Author name must be between 2-255 characters"),
 ];
 
 export const getAuthors = async (req, res) => {
