@@ -179,16 +179,16 @@ export const postEditBook = [
       await bookQuery.updateBook(bookId, book);
     } catch (error) {
       if (error instanceof ConflictError) {
-        return res.staus(409).render("book/form", {
+        return res.status(409).render("book/form", {
           title: page.text,
-          book: req.body,
+          book: { id: req.params.bookId, ...req.body },
           ...(await getFormOptions()),
           errors: [{ msg: error.message }],
         });
       }
       throw error;
     }
-    res.redirect("/book");
+    res.redirect(`/book/${bookId}`);
   },
 ];
 
@@ -197,14 +197,11 @@ export const postDeleteBook = [
   async (req, res) => {
     const errors = validationResult(req);
 
-    if (!errors / isEmpty()) throw new CustomNotFoundError("Book not found");
+    if (!errors.isEmpty()) throw new CustomNotFoundError("Book not found");
 
     const { bookId } = matchedData(req);
-    try {
-      await bookQuery.deleteBook(bookId);
-    } catch (error) {
-      throw error;
-    }
+    await bookQuery.deleteBook(bookId);
+
     res.redirect("/book");
   },
 ];
