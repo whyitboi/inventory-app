@@ -100,24 +100,80 @@ export const postNewBook = [
   async (req, res) => {
     const page = req.app.locals.links.find((link) => link.href === "/book");
     const errors = validationResult(req);
-    const formOptions = await getFormOptions();
     if (!errors.isEmpty()) {
-      res.status(400).render("book/form", {
+      return res.status(400).render("book/form", {
         title: page.text,
         book: req.body,
         errors: errors.array(),
-        ...formOptions,
+        ...(await getFormOptions()),
       });
     }
-    const { book } = matchedData(req);
+    const book = matchedData(req);
     try {
-      await bookQuery.insertBook(...book);
+      await bookQuery.insertBook(book);
     } catch (error) {
       if (error instanceof ConflictError) {
         return res.status(409).render("book/form", {
           title: page.text,
           book: req.body,
-          ...formOptions,
+          ...(await getFormOptions()),
+          errors: [{ msg: error.message }],
+        });
+      }
+      throw error;
+    }
+    res.redirect("/book");
+  },
+];
+
+export const getEditBook = [
+  validateBookId,
+  async (req, res) => {
+    const page = req.app.locals.links.find((link) => link.text === "Books");
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.staus(404);
+      throw new CustomNotFoundError("Book not found");
+    }
+
+    const { bookId } = matchedData(req);
+    if (!bookId) throw new CustomNotFoundError("Book not found");
+
+    const book = await bookQuery.getBookById(bookId);
+
+    res.render("book/form", {
+      title: page.text,
+      book,
+      ...(await getFormOptions()),
+    });
+  },
+];
+
+export const postEditBook = [
+  validateBookId,
+  validateBook,
+  async (req, res) => {
+    const page = req.app.locals.links.find((link) => link.href === "/book");
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.staus(400).render("book/form", {
+        title: page.text,
+        book: req.body,
+        ...(await getFormOptions()),
+        errors: errors.array(),
+      });
+    }
+    const { bookId } = matchedData(req);
+    const book = matchedData(req);
+
+    try {
+      await bookQuery.updateBook(bookId, book);
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        return res.staus(409).render("book/form", {
+          title: page.text,
+          book: req.body,
+          ...(await getFormOptions()),
           errors: [{ msg: error.message }],
         });
       }
