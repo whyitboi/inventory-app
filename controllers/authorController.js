@@ -55,30 +55,77 @@ export const postNewAuthor = [
     const page = req.app.locals.links.find((link) => link.href === "/author");
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      res
-        .status(400)
-        .render("author/form", {
-          title: page.text,
-          author: { name: req.body.name },
-          errors: errors.array(),
-        });
+      res.status(400).render("author/form", {
+        title: page.text,
+        author: { name: req.body.name },
+        errors: errors.array(),
+      });
     }
 
     const { name } = matchedData(req);
+    await authorQuery.insertAuthor(name);
+    res.redirect("/author");
+  },
+];
+
+export const getEditAuthor = [
+  validateAuthorId,
+  async (req, res) => {
+    const page = req.app.locals.links.find((link) => link.text === "Authors");
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) throw new CustomNotFoundError("Author not found");
+
+    const { authorId } = matchedData(req);
+    const author = await authorQuery.getAuthorById(authorId);
+    if (!author) throw new CustomNotFoundError("Author not found");
+
+    res.render("author/form", { title: page.text, author });
+  },
+];
+
+export const postEditAuthor = [
+  validateAuthorId,
+  validateAuthor,
+  async (req, res) => {
+    const page = req.app.locals.links.find((link) => link.href === "/author");
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      res.status(400).render("author/form", {
+        title: page.text,
+        author: { id: req.params.authorId, name: req.body.name },
+        errors: errors.array(),
+      });
+    }
+    const { authorId, name } = matchedData(req);
+    await authorQuery.updateAuthor(authorId, name);
+
+    res.redirect("/author");
+  },
+];
+
+export const postDeleteAuthor = [
+  validateAuthorId,
+  async (req, res) => {
+    const page = req.app.locals.links.find((link) => link.href === "/author");
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) throw new CustomNotFoundError("Author not found");
+
+    const { authorId } = matchedData(req);
     try {
-      await authorQuery.insertAuthor(name);
+      await authorQuery.deleteAuthor(authorId);
     } catch (error) {
       if (error instanceof ConflictError) {
-        return res
+        const author = await authorQuery.deleteAuthor(authorId);
+        const books = await authorQuery.getBooksByAuthorId(authorId);
+        res
           .status(409)
-          .render("author/form", {
+          .render("author/details", {
             title: page.text,
-            author: { name: req.body.name },
+            author,
+            books,
             errors: [{ msg: error.message }],
           });
       }
-      throw error;
     }
-    res.redirect("/author");
   },
 ];

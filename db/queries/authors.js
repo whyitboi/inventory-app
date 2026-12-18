@@ -1,3 +1,4 @@
+import { ConflictError } from "../../errors/CustomErrors.js";
 import { pool } from "../pool.js";
 
 export async function getAllAuthors() {
@@ -34,5 +35,13 @@ export async function updateAuthor(id, name) {
 }
 
 export async function deleteAuthor(id) {
-  await pool.query(`DELETE FROM authors WHERE id = $1`, [id]);
+  try {
+    await pool.query(`DELETE FROM authors WHERE id = $1`, [id]);
+  } catch (error) {
+    if (error.code === "23503")
+      throw new ConflictError(
+        "Remove or reasign this author's books before deleting",
+        { cause: error },
+      );
+  }
 }
