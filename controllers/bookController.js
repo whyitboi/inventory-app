@@ -132,7 +132,7 @@ export const getEditBook = [
     const page = req.app.locals.links.find((link) => link.text === "Books");
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.staus(404);
+      res.status(404);
       throw new CustomNotFoundError("Book not found");
     }
 
@@ -140,10 +140,20 @@ export const getEditBook = [
     if (!bookId) throw new CustomNotFoundError("Book not found");
 
     const book = await bookQuery.getBookById(bookId);
+    if (!book) throw new CustomNotFoundError("Book not found");
+
+    const authors = await bookQuery.getAuthorsByBookId(bookId);
+    const genres = await bookQuery.getGenresByBookId(bookId);
 
     res.render("book/form", {
       title: page.text,
-      book,
+      book: {
+        ...book,
+        yearPublished: book.year_published,
+        publisherId: book.publisher_id,
+        authorIds: authors.map((author) => author.id),
+        genreIds: genres.map((genre) => genre.id),
+      },
       ...(await getFormOptions()),
     });
   },
@@ -156,15 +166,14 @@ export const postEditBook = [
     const page = req.app.locals.links.find((link) => link.href === "/book");
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.staus(400).render("book/form", {
+      return res.status(400).render("book/form", {
         title: page.text,
-        book: req.body,
+        book: { id: req.params.bookId, ...req.body },
         ...(await getFormOptions()),
         errors: errors.array(),
       });
     }
-    const { bookId } = matchedData(req);
-    const book = matchedData(req);
+    const { bookId, ...book } = matchedData(req);
 
     try {
       await bookQuery.updateBook(bookId, book);
@@ -177,6 +186,23 @@ export const postEditBook = [
           errors: [{ msg: error.message }],
         });
       }
+      throw error;
+    }
+    res.redirect("/book");
+  },
+];
+
+export const postDeleteBook = [
+  validateBookId,
+  async (req, res) => {
+    const errors = validationResult(req);
+
+    if (!errors / isEmpty()) throw new CustomNotFoundError("Book not found");
+
+    const { bookId } = matchedData(req);
+    try {
+      await bookQuery.deleteBook(bookId);
+    } catch (error) {
       throw error;
     }
     res.redirect("/book");
