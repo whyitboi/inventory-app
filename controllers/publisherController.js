@@ -38,7 +38,7 @@ export const getPublisher = [
     const { publisherId } = matchedData(req);
 
     const publisher = await publisherQuery.getPublisherById(publisherId);
-    if (!publisher) throw new CustomNotFoundError("publisher not found");
+    if (!publisher) throw new CustomNotFoundError("Publisher not found");
 
     const books = await publisherQuery.getBooksByPublisherId(publisherId);
 
