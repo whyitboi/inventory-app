@@ -1,3 +1,4 @@
+import { ConflictError } from "../../errors/CustomErrors.js";
 import { pool } from "../pool.js";
 
 export async function getAllPublishers() {
@@ -24,11 +25,30 @@ export async function getBooksByPublisherId(id) {
 }
 
 export async function insertPublisher(name) {
-  await pool.query(`INSERT INTO publishers (name) VALUES ($1)`, [name]);
+  try {
+    await pool.query(`INSERT INTO publishers (name) VALUES ($1)`, [name]);
+  } catch (error) {
+    if (error.code === "23505")
+      throw new ConflictError("That publisher already exists", {
+        cause: error,
+      });
+    throw error;
+  }
 }
 
 export async function updatePublisher(id, name) {
-  await pool.query(`UPDATE publishers SET name = $1 WHERE id = $2`, [name, id]);
+  try {
+    await pool.query(`UPDATE publishers SET name = $1 WHERE id = $2`, [
+      name,
+      id,
+    ]);
+  } catch (error) {
+    if (error.code === "")
+      throw new ConflictError("That publisher already exists", {
+        cause: error,
+      });
+    throw error;
+  }
 }
 
 export async function deletePublisher(id) {
