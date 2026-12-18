@@ -55,7 +55,7 @@ export const postNewAuthor = [
     const page = req.app.locals.links.find((link) => link.href === "/author");
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      res.status(400).render("author/form", {
+      return res.status(400).render("author/form", {
         title: page.text,
         author: { name: req.body.name },
         errors: errors.array(),
@@ -90,7 +90,7 @@ export const postEditAuthor = [
     const page = req.app.locals.links.find((link) => link.href === "/author");
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      res.status(400).render("author/form", {
+      return res.status(400).render("author/form", {
         title: page.text,
         author: { id: req.params.authorId, name: req.body.name },
         errors: errors.array(),
@@ -115,17 +115,17 @@ export const postDeleteAuthor = [
       await authorQuery.deleteAuthor(authorId);
     } catch (error) {
       if (error instanceof ConflictError) {
-        const author = await authorQuery.deleteAuthor(authorId);
+        const author = await authorQuery.getAuthorById(authorId);
         const books = await authorQuery.getBooksByAuthorId(authorId);
-        res
-          .status(409)
-          .render("author/details", {
-            title: page.text,
-            author,
-            books,
-            errors: [{ msg: error.message }],
-          });
+        return res.status(409).render("author/details", {
+          title: page.text,
+          author,
+          books,
+          errors: [{ msg: error.message }],
+        });
       }
+      throw error;
     }
+    res.redirect("/author");
   },
 ];

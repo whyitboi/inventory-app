@@ -43,5 +43,6 @@ export async function deleteAuthor(id) {
         "Remove or reasign this author's books before deleting",
         { cause: error },
       );
+    throw error;
   }
 }
