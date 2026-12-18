@@ -73,7 +73,7 @@ export const postNewGenre = [
       }
       throw error;
     }
-    res.redirect("/");
+    res.redirect("genre");
   },
 ];
 
@@ -119,7 +119,7 @@ export const postEditGenre = [
       }
       throw error;
     }
-    res.redirect("/");
+    res.redirect("genre");
   },
 ];
 
@@ -133,6 +133,6 @@ export const postDeleteGenre = [
     const { genreId } = matchedData(req);
     if (!genreId) throw new CustomNotFoundError("Genre Id not found");
     await genreQuery.deleteGenre(genreId);
-    res.redirect("/");
+    res.redirect("genre");
   },
 ];
