@@ -62,7 +62,7 @@ export const postNewPublisher = [
     if (!errors.isEmpty()) {
       return res.status(400).render("new", {
         title: page.text,
-        publisher: { id: req.param.publisherId, name: req.body.name },
+        publisher: { name: req.body.name },
         errors: errors.array(),
       });
     }
@@ -111,7 +111,7 @@ export const postEditPublisher = [
       return res.status(400).render("new", {
         title: page.text,
         publisher: {
-          id: req.param.publisherId,
+          id: req.params.publisherId,
           name: req.body.name,
           errors: errors.array(),
         },
