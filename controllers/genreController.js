@@ -73,7 +73,7 @@ export const postNewGenre = [
       }
       throw error;
     }
-    res.redirect("genre");
+    res.redirect("/genre");
   },
 ];
 
@@ -119,20 +119,18 @@ export const postEditGenre = [
       }
       throw error;
     }
-    res.redirect("genre");
+    res.redirect("/genre");
   },
 ];
 
 export const postDeleteGenre = [
   validateGenreId,
   async (req, res) => {
-    const page = req.app.locals.links.find((link) => link.href === "/genre");
     const errors = validationResult(req);
     if (!errors.isEmpty()) throw new CustomNotFoundError("Genre not found");
 
     const { genreId } = matchedData(req);
-    if (!genreId) throw new CustomNotFoundError("Genre Id not found");
     await genreQuery.deleteGenre(genreId);
-    res.redirect("genre");
+    res.redirect("/genre");
   },
 ];

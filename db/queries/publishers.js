@@ -43,7 +43,7 @@ export async function updatePublisher(id, name) {
       id,
     ]);
   } catch (error) {
-    if (error.code === "")
+    if (error.code === "23505")
       throw new ConflictError("That publisher already exists", {
         cause: error,
       });

@@ -14,7 +14,7 @@ const validatePublisher = [
     .notEmpty()
     .withMessage("Publisher cannot be empty")
     .isLength({ min: 4, max: 255 })
-    .withMessage("Publisher name must be between 3-30 characters"),
+    .withMessage("Publisher name must be between 4-255 characters"),
 ];
 
 export const getPublishers = async (req, res) => {
@@ -37,11 +37,10 @@ export const getPublisher = [
 
     const { publisherId } = matchedData(req);
 
-    const publisher = publisherQuery.getPublisherById(publisherId);
+    const publisher = await publisherQuery.getPublisherById(publisherId);
     if (!publisher) throw new CustomNotFoundError("publisher not found");
 
     const books = await publisherQuery.getBooksByPublisherId(publisherId);
-    if (!books) throw new CustomNotFoundError("No books for this publisher");
 
     res.render("publisher/books", { title: page.text, publisher, books });
   },
@@ -71,7 +70,7 @@ export const postNewPublisher = [
       await publisherQuery.insertPublisher(name);
     } catch (error) {
       if (error instanceof ConflictError) {
-        res.status(409).render("new", {
+        return res.status(409).render("new", {
           title: page.text,
           publisher: { name },
           errors: [{ msg: error.message }],
@@ -79,7 +78,7 @@ export const postNewPublisher = [
       }
       throw error;
     }
-    res.redirect("publisher");
+    res.redirect("/publisher");
   },
 ];
 
@@ -94,7 +93,7 @@ export const getEditPublisher = [
 
     const { publisherId } = matchedData(req);
     const publisher = await publisherQuery.getPublisherById(publisherId);
-    if (!publisher) throw new CustomNotFoundError("Publisher not foud");
+    if (!publisher) throw new CustomNotFoundError("Publisher not found");
     res.render("new", { title: page.text, publisher });
   },
 ];
@@ -113,39 +112,35 @@ export const postEditPublisher = [
         publisher: {
           id: req.params.publisherId,
           name: req.body.name,
-          errors: errors.array(),
         },
+        errors: errors.array(),
       });
     }
-    const { name } = matchedData(req);
+    const { publisherId, name } = matchedData(req);
     try {
-      await publisherQuery.insertPublisher(name);
+      await publisherQuery.updatePublisher(publisherId, name);
     } catch (error) {
       if (error instanceof ConflictError) {
         return res.status(409).render("new", {
           title: page.text,
-          publisher: { name },
+          publisher: { id: req.params.publisherId, name },
           errors: [{ msg: error.message }],
         });
       }
       throw error;
     }
-    res.redirect("publisher");
+    res.redirect("/publisher");
   },
 ];
 
 export const postDeletePublisher = [
   validatePublisherId,
   async (req, res) => {
-    const page = req.app.locals.links.find(
-      (link) => link.href === "/publisher",
-    );
     const errors = validationResult(req);
     if (!errors.isEmpty()) throw new CustomNotFoundError("Publisher not found");
 
     const { publisherId } = matchedData(req);
-    if (!publisherId) throw new CustomNotFoundError("Publisher not found");
     await publisherQuery.deletePublisher(publisherId);
-    redirect("publisher");
+    res.redirect("/publisher");
   },
 ];
