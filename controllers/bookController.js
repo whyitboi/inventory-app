@@ -26,7 +26,7 @@ const validateBook = [
     .trim()
     .optional({ values: "falsy" })
     .isInt({ min: 1000, max: new Date().getFullYear() })
-    .withMessage("Year cannot less then 1000 or greater than this year")
+    .withMessage("Year cannot be less than 1000 or greater than this year")
     .toInt(),
   body("price")
     .isFloat({ min: 0, max: 9999.99 })
@@ -36,14 +36,21 @@ const validateBook = [
     .isInt({ min: 0, max: 100000 })
     .withMessage("Stock must be between 0-100000")
     .toInt(),
-  body("publisherId").optional({ values: "falsy" }).isInt({ min: 1 }).toInt(),
+  body("publisherId")
+    .optional({ values: "falsy" })
+    .isInt({ min: 1 })
+    .withMessage("Invalid Publisher Id")
+    .toInt(),
   body("authorIds")
     .customSanitizer((value) => [].concat(value ?? []))
     .isArray({ min: 1 })
     .withMessage("Choose at least one author"),
-  body("authorIds.*").isInt({ min: 1 }).toInt(),
+  body("authorIds.*")
+    .isInt({ min: 1 })
+    .withMessage("Invalid Author Id")
+    .toInt(),
   body("genreIds").customSanitizer((value) => [].concat(value ?? [])),
-  body("genreIds.*").isInt({ min: 1 }).toInt(),
+  body("genreIds.*").isInt({ min: 1 }).withMessage("Invalid Genre Id").toInt(),
 ];
 
 /*------------Helper function-------------*/
@@ -82,8 +89,40 @@ export const getBook = [
   },
 ];
 
-export const getNewBook = (req, res) => {
+export const getNewBook = async (req, res) => {
   const page = req.app.locals.links.find((link) => link.text === "Books");
-  const formOptions = getFormOptions();
-  res.render("book/form", { title: page.text, formOptions });
+  const formOptions = await getFormOptions();
+  res.render("book/form", { title: page.text, ...formOptions });
 };
+
+export const postNewBook = [
+  validateBook,
+  async (req, res) => {
+    const page = req.app.locals.links.find((link) => link.href === "/book");
+    const errors = validationResult(req);
+    const formOptions = await getFormOptions();
+    if (!errors.isEmpty()) {
+      res.status(400).render("book/form", {
+        title: page.text,
+        book: req.body,
+        errors: errors.array(),
+        ...formOptions,
+      });
+    }
+    const { book } = matchedData(req);
+    try {
+      await bookQuery.insertBook(...book);
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        return res.status(409).render("book/form", {
+          title: page.text,
+          book: req.body,
+          ...formOptions,
+          errors: [{ msg: error.message }],
+        });
+      }
+      throw error;
+    }
+    res.redirect("/book");
+  },
+];
