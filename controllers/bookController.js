@@ -17,31 +17,37 @@ const validateBook = [
     .withMessage("Title cannot be empty")
     .isLength({ min: 3, max: 255 })
     .withMessage("Title must be between 3-255 characters"),
-  body("isbn").optional({ values: "falsy" }).isISBN(13),
+  body("isbn")
+    .optional({ values: "falsy" })
+    .customSanitizer((value) => value.replace(/[-\s]/g, "")) //handles - snd whitespace
+    .isISBN(13)
+    .withMessage("ISBN must be a valid 13-digit ISBN"),
   body("yearPublished")
     .trim()
     .optional({ values: "falsy" })
     .isInt({ min: 1000, max: new Date().getFullYear() })
     .toInt()
-    .withMessage("Year cannot be greater than this year"),
+    .withMessage("Year cannot less then 1000 or greater than this year"),
   body("price")
-    .isFloat({ min: 0, max: 9999.9 })
-    .toFloat()
-    .withMessage("Price must be between 0.0 and 9999.9"),
+    .isFloat({ min: 0, max: 9999.99 })
+    .withMessage("Price must be between 0.0 and 9999.99")
+    .toFloat(),
   body("stock")
-    .isInt({ min: 0 })
-    .toInt()
-    .withMessage("Stock must be at least 0"),
+    .isInt({ min: 0, max: 100000 })
+    .withMessage("Stock must be at least 0")
+    .toInt(),
   body("publisherId").optional({ values: "falsy" }).isInt({ min: 1 }).toInt(),
   body("authorIds")
     .customSanitizer((value) => [].concat(value ?? []))
     .isArray({ min: 1 })
     .withMessage("Choose at least one author"),
   body("authorIds.*").isInt({ min: 1 }).toInt(),
-  body("genreIds")
-    .customSanitizer((value) => [].concat(value ?? []))
-    .isArray({ min: 1 }),
-  body("genreIds.*").isInt({ min: 1 }).toInt(),
+  body("genreIds").customSanitizer((value) => [].concat(value ?? [])),
+  body("genreIds.*")
+    .isInt({ min: 1 })
+    .withMessage("Choose at least one genre")
+    .toInt(),
+  ,
 ];
 
 /*------------Helper function-------------*/
@@ -53,3 +59,27 @@ const getFormOptions = async () => {
   ]);
   return { publishers, authors, genres };
 };
+
+export const getBooks = async (req, res) => {
+  const page = req.app.locals.links.find((link) => link.text === "Books");
+  const books = await bookQuery.getAllBooks();
+  res.render("book/list", { title: page.text, books });
+};
+
+export const getBook = [
+  validateBookId,
+  async (req, res) => {
+    const page = req.app.locals.links.find((link) => link.text === "Books");
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      res.status(404);
+      throw new CustomNotFoundError("Book not found");
+    }
+    const { bookId } = matchedData(req);
+    const book = await bookQuery.getBookById(bookId);
+    const authors = await bookQuery.getAuthorsByBookId(bookId);
+    const genres = await bookQuery.getGenresByBookId(bookId);
+
+    res.render("book/details", { title: page.text, book, authors, genres });
+  },
+];
