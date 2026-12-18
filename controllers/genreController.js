@@ -20,7 +20,7 @@ const validateGenre = [
 export const getGenres = async (req, res) => {
   const page = req.app.locals.links.find((link) => link.text === "Genres");
   const genres = await genreQuery.getAllGenres();
-  res.render("genre", {
+  res.render("genre/list", {
     title: page.text,
     genres,
   });
@@ -39,13 +39,13 @@ export const getGenre = [
     const genre = await genreQuery.getGenreById(genreId);
     if (!genre) throw new CustomNotFoundError("Genre not found");
     const books = await genreQuery.getBooksByGenreId(genreId);
-    res.render("genre/books", { title: page.text, genre, books });
+    res.render("genre/details", { title: page.text, genre, books });
   },
 ];
 
 export const getNewGenre = (req, res) => {
   const page = req.app.locals.links.find((link) => link.text === "Genres");
-  res.render("new", { title: page.text }); //new will be the form. Form can be a reusable component for later
+  res.render("genre/form", { title: page.text }); //new will be the form. Form can be a reusable component for later
 };
 
 export const postNewGenre = [
@@ -54,7 +54,7 @@ export const postNewGenre = [
     const page = req.app.locals.links.find((link) => link.href === "/genre");
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).render("new", {
+      return res.status(400).render("genre/form", {
         title: page.text,
         genre: { name: req.body.name },
         errors: errors.array(),
@@ -65,7 +65,7 @@ export const postNewGenre = [
       await genreQuery.insertGenre(name);
     } catch (error) {
       if (error instanceof ConflictError) {
-        return res.status(409).render("new", {
+        return res.status(409).render("genre/form", {
           title: page.text,
           genre: { name },
           errors: [{ msg: error.message }],
@@ -88,7 +88,7 @@ export const getEditGenre = [
     const { genreId } = matchedData(req);
     const genre = await genreQuery.getGenreById(genreId);
     if (!genre) throw new CustomNotFoundError("Genre not found");
-    res.render("new", { title: page.text, genre });
+    res.render("genre/form", { title: page.text, genre });
   },
 ];
 
@@ -99,7 +99,7 @@ export const postEditGenre = [
     const page = req.app.locals.links.find((link) => link.href === "/genre");
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).render("new", {
+      return res.status(400).render("genre/form", {
         title: page.text,
         genre: { id: req.params.genreId, name: req.body.name },
         errors: errors.array(),
@@ -111,7 +111,7 @@ export const postEditGenre = [
       await genreQuery.updateGenre(genreId, name);
     } catch (error) {
       if (error instanceof ConflictError) {
-        return res.status(409).render("new", {
+        return res.status(409).render("genre/form", {
           title: page.text,
           genre: { id: req.params.genreId, name },
           errors: [{ msg: error.message }],
