@@ -1,9 +1,6 @@
 import * as authorQuery from "../db/queries/authors.js";
 import { validationResult, matchedData, body, param } from "express-validator";
-import {
-  CustomNotFoundError,
-  ConflictError,
-} from "../errors/CustomNotFoundErrors.js";
+import { CustomNotFoundError, ConflictError } from "../errors/CustomErrors.js";
 
 const MAX_INT = 9999999;
 
@@ -16,14 +13,14 @@ const validateAuthor = [
     .trim()
     .notEmpty()
     .withMessage("Author cannot be empty")
-    .isLength({ min: 4, max: 255 })
+    .isLength({ min: 2, max: 255 })
     .withMessage("Author name must be between 4-255 characters"),
 ];
 
 export const getAuthors = async (req, res) => {
   const page = req.app.locals.links.find((link) => link.text === "Authors");
   const authors = await authorQuery.getAllAuthors();
-  res.render("author/list", { title: page.title, authors });
+  res.render("author/list", { title: page.text, authors });
 };
 
 export const getAuthor = [
@@ -49,5 +46,39 @@ export const getAuthor = [
 
 export const getNewAuthor = (req, res) => {
   const page = req.app.locals.links.find((link) => link.text === "Authors");
-  res.render("authors/form", { title: page.text });
+  res.render("author/form", { title: page.text });
 };
+
+export const postNewAuthor = [
+  validateAuthor,
+  async (req, res) => {
+    const page = req.app.locals.links.find((link) => link.href === "/author");
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      res
+        .status(400)
+        .render("author/form", {
+          title: page.text,
+          author: { name: req.body.name },
+          errors: errors.array(),
+        });
+    }
+
+    const { name } = matchedData(req);
+    try {
+      await authorQuery.insertAuthor(name);
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        return res
+          .status(409)
+          .render("author/form", {
+            title: page.text,
+            author: { name: req.body.name },
+            errors: [{ msg: error.message }],
+          });
+      }
+      throw error;
+    }
+    res.redirect("/author");
+  },
+];
