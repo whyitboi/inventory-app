@@ -2,7 +2,7 @@ import * as genreQuery from "../db/queries/genres.js";
 import { validationResult, matchedData, body, param } from "express-validator";
 import { ConflictError, CustomNotFoundError } from "../errors/CustomErrors.js";
 
-const MAX_INT = 9999999; //change later
+const MAX_INT = process.env.MAX_INT; //change later
 
 const validateGenreId = [
   param("genreId").isInt({ min: 1, max: MAX_INT }).toInt(),
@@ -14,7 +14,7 @@ const validateGenre = [
     .notEmpty()
     .withMessage("Genre cannot be empty")
     .isLength({ min: 4, max: 30 })
-    .withMessage("Genre name must be between 3-30 characters"),
+    .withMessage("Genre name must be between 4-30 characters"),
 ];
 
 export const getGenres = async (req, res) => {

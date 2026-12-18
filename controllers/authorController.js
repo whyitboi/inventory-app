@@ -2,7 +2,7 @@ import * as authorQuery from "../db/queries/authors.js";
 import { validationResult, matchedData, body, param } from "express-validator";
 import { CustomNotFoundError, ConflictError } from "../errors/CustomErrors.js";
 
-const MAX_INT = 9999999;
+const MAX_INT = process.env.MAX_INT;
 
 const validateAuthorId = [
   param("authorId").isInt({ min: 1, max: MAX_INT }).toInt(),
