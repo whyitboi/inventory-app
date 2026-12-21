@@ -1,0 +1,23 @@
+<%- include("../partials/header")%>
+<main>
+  <h1><%= book.title%></h1>
+  <%- include("../partials/errors")%>
+  <a href="/book/<%= book.id%>/edit">Edit </a>
+  <%- include("../partials/deleteForm", {action: `/book/${author.id}/delete`, label: "Delete book"})%>
+  <% if(book.isbn){%>
+  <img src="https://covers.openlibrary.org/b/isbn/<%book.isbn%>" />
+  <%}%>
+  <span><%= book.price%></span>
+  <span><%= book.year_published%></span>
+  <span><%= book.stock > ? `${book.stock} in stock` : `Out of stock`%></span>
+  <% if (book.publisher_id) {%>
+  <a href="/book/<%= book.publisher_id%>"><%= publisher.name%></a>
+  <%} else {%>
+  <p>No publisher</p>
+  <%}%>
+
+  <a href="/author/<%= authors.id%>"><%= author.name%></a>
+  <a href="/genre/<%= genres.id%>"><%= genre.name%></a>
+</main>
+
+<%- include("../partials/footer")%>
