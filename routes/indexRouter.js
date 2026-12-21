@@ -1,14 +1,7 @@
 import { Router } from "express";
-import * as authorController from "../controllers/authorController.js";
 
-export const genreRouter = Router();
+export const indexRouter = Router();
 
-/*
-indexRouter.get("/", messageController.getMessages);
-
-//Open message details
-indexRouter.get("/messages/:messageId", messageController.getMessageById);
-
-//New message
-indexRouter.get("/new", messageController.getNewMessage);
-indexRouter.post("/new", messageController.postNewMessage);*/
+indexRouter.get("/", async (req, res) => {
+  res.render("/", { title: "Home", links: req.app.locals.links }); //give it an iconic library name
+});

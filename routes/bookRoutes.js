@@ -6,12 +6,12 @@ export const bookRouter = Router();
 //book list
 bookRouter.get("/", bookController.getBooks);
 
-//book details
-bookRouter.get("/:bookId", bookController.getBook);
-
 //new book
 bookRouter.get("/new", bookController.getNewBook);
 bookRouter.post("/new", bookController.postNewBook);
+
+//book details
+bookRouter.get("/:bookId", bookController.getBook);
 
 //edit book
 bookRouter.get("/:bookId/edit", bookController.getEditBook);
