@@ -3,11 +3,11 @@
 <%const editing = Boolean(locals.book?.id)%>
 
 <main>
-  <h1><% editing ? "Edit Book" : "New Book"%></h1>
-  <%- include("../partials/errors)%>
+  <h1><%= editing ? "Edit Book" : "New Book"%></h1>
+  <%- include("../partials/errors")%>
   <form
     method="post"
-    action="<% editing ? `/book/${book.id}/edit` : `/book/new`%>"
+    action="<%= editing ? `/book/${book.id}/edit` : `/book/new`%>"
   >
     <label for="title">
       Title
@@ -24,14 +24,14 @@
       <!-- should it be locals.body.title to get what was typed before? -->
     </label>
     <label for="isbn">
-      ISBN
+      ISBN-13
       <input
         type="text"
         name="isbn"
         id="isbn"
-        minlength="13"
+        maxlength="17"
         placeholder="ISBN"
-        value="<%= locals.book?.isbn ?? " %>"
+        value="<%= locals.book?.isbn ?? '' %>"
       />
     </label>
     <label for="yearPublished">
@@ -41,10 +41,10 @@
         name="yearPublished"
         id="yearPublished"
         min="1000"
-        max="<%= new Date().getFullyear() %>"
+        max="<%= new Date().getFullYear() %>"
         step="1"
         placeholder="1829"
-        value="<%= locals.book?.yearPublished?? " %>"
+        value="<%= locals.book?.yearPublished ?? '' %>"
       />
     </label>
     <label for="stock">
@@ -67,7 +67,7 @@
         min="0"
         max="9999.99"
         step="0.01"
-        value="<%= %>"
+        value="<%= locals.book?.price ??  '' %>"
         required
       />
     </label>
@@ -75,10 +75,10 @@
       Publisher
       <select name="publisherId" id="publisherId">
         <option value="">No publisher</option>
-        <%= publishers.forEach((publisher)=>{%>
+        <% publishers.forEach((publisher)=>{%>
         <option
           value="<%= publisher.id%>"
-          <% locals.book?publisherId == publisher.id ? "Selected" : ""%>
+          <%= locals.book?.publisherId == publisher.id ? "Selected" : ""%>
         >
           <%= publisher.name%>
         </option>
@@ -88,14 +88,12 @@
     <fieldset>
       <legend>Authors (at least one)</legend>
       <% authors.forEach((author)=>{%>
-      <label for="authorIds">
+      <label>
         <input
           type="checkbox"
           name="authorIds"
-          id="authorIds"
           value="<%= author.id %>"
-          <%locals.book?.authorIds?.include(author.id) ? "checked" : "" %>
-          required
+          <%locals.book?.authorIds?.includes(author.id) ? "checked" : "" %>
         /><%= author.name%>
       </label>
       <%})%>
@@ -104,18 +102,17 @@
     <fieldset>
       <legend>Genres</legend>
       <% genres.forEach((genre)=>{%>
-      <label for="genrerIds">
+      <label>
         <input
           type="checkbox"
-          name="genrerIds"
-          id="genrerIds"
+          name="genreIds"
           value="<%= genre.id %>"
-          <%locals.book?.genrerIds?.include(genre.id) ? "checked" : "" %>
-          required
+          <%= locals.book?.genreIds?.includes(genre.id) ? "checked" : "" %>
         /><%= genre.name%>
       </label>
       <%})%>
     </fieldset>
+    <button type="submit"><%= editing ? "Save changes" : "Add book" %></button>
   </form>
 </main>
-<%- include("../partials/header")%>
+<%- include("../partials/footer")%>
