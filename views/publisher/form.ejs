@@ -1,0 +1,13 @@
+<%- include("../partials/header")%>
+<% const editing = Boolean(locals.genre?.id)%>
+<main>
+  <h1><%= editing ? "Edit genre" : "New genre" %></h1>
+  <%- include("../partials/errors")%>
+  <%- include("../partials/nameForm", {action: editing ? `/genre/${genre.id}/edit` : `/genre/new`, 
+        label: "Genre name",
+        value: locals.genre?.name ?? "",
+        minlength: 4,
+        maxlength: 30
+    })%>
+</main>
+<%- include("../partials/footer")%>

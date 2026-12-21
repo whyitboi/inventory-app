@@ -1,0 +1,13 @@
+<%- include("../partials/header")%>
+
+<main>
+  <h1><%= author.name %></h1>
+  <%- include("../partials/errors")%>
+  <a href="/author/<%= author.id%>/edit">Edit </a>
+  <%- include("../partials/deleteForm", {action: `/author/${author.id}/delete`, label: "Delete author"})%>
+
+  <h2>Books</h2>
+  <%- include("../partials/bookList", {books})%>
+</main>
+
+<%- include("../partials/footer")%>

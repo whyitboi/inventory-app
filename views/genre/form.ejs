@@ -6,7 +6,7 @@
   <%- include("../partials/nameForm", {action: editing ? `/genre/${genre.id}/edit` : `/genre/new`, 
         label: "Genre name",
         value: locals.genre?.name ?? "",
-        minlength: 3,
+        minlength: 4,
         maxlength: 30
     })%>
 </main>

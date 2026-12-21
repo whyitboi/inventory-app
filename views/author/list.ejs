@@ -1,0 +1,8 @@
+<%- include("../partials/header")%>
+
+<main>
+  <h1><%= title %></h1>
+  <%- include("../partials/nameList", {items: authors, basePath: "/author", pageNoun: "author"})%>
+</main>
+
+<%- include("../partials/footer")%>

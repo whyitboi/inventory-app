@@ -1,0 +1,13 @@
+<%- include("../partials/header")%>
+<% const editing = Boolean(locals.author?.id)%>
+<main>
+  <h1><%= editing ? "Edit author" : "New author" %></h1>
+  <%- include("../partials/errors")%>
+  <%- include("../partials/nameForm", {action: editing ? `/author/${author.id}/edit` : `/author/new`, 
+        label: "Author name",
+        value: locals.author?.name ?? "",
+        minlength: 2,
+        maxlength: 255
+    })%>
+</main>
+<%- include("../partials/footer")%>
