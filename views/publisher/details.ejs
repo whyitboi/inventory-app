@@ -2,7 +2,6 @@
 
 <main>
   <h1><%= publisher.name %></h1>
-  <%- include("../partials/errors")%>
   <a href="/publisher/<%= publisher.id%>/edit">Edit </a>
   <%- include("../partials/deleteForm", {action: `/publisher/${publisher.id}/delete`, label: "Delete publisher"})%>
 
