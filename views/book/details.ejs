@@ -4,7 +4,10 @@
   <a href="/book/<%= book.id%>/edit">Edit </a>
   <%- include("../partials/deleteForm", {action: `/book/${book.id}/delete`, label: "Delete book"})%>
   <% if(book.isbn){%>
-  <img src="https://covers.openlibrary.org/b/isbn/<%= book.isbn%>" />
+  <img
+    src="https://covers.openlibrary.org/b/isbn/<%= book.isbn%>-M.jpg"
+    alt="Cover of <%= book.title%>"
+  />
   <%}%>
 
   <!-- use description list -->
@@ -24,9 +27,7 @@
   </dl>
 
   <% if (book.publisher_id) {%>
-  <a href="/publisher/<%= book.publisher_id%>"
-    ><%= book.publisher_name% alt="Cover of <%= book.title%>"></a
-  >
+  <a href="/publisher/<%= book.publisher_id%>"> <%= book.publisher_name%></a>
   <%} else {%>
   <p>No publisher</p>
   <%}%>
@@ -45,9 +46,9 @@
   <p>No genres</p>
   <%} else {%>
   <ul>
-    <% authors.forEach((author) =>{%>
+    <% genres.forEach((genre) =>{%>
     <li>
-      <a href="/author/<%= author.id%>"><%= author.name%></a>
+      <a href="/genre/<%= genre.id%>"><%= genre.name%></a>
     </li>
     <%})%>
   </ul>

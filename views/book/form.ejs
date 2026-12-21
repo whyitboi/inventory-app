@@ -21,7 +21,6 @@
         value="<%= locals.book?.title ?? "" %>"
         required
       />
-      <!-- should it be locals.body.title to get what was typed before? -->
     </label>
     <label for="isbn">
       ISBN-13
@@ -93,7 +92,7 @@
           type="checkbox"
           name="authorIds"
           value="<%= author.id %>"
-          <%locals.book?.authorIds?.includes(author.id) ? "checked" : "" %>
+          <%=locals.book?.authorIds?.includes(author.id) ? "checked" : "" %>
         /><%= author.name%>
       </label>
       <%})%>
