@@ -1,7 +1,8 @@
 <%- include("../partials/header")%>
 <main>
   <h1><%= title %></h1>
-  <%- include("../partials/bookList", {items: books, basePath: "/book", pageNoun: "book"})%>
+  <a href="/book/new"> Add book</a>
+  <%- include("../partials/bookList", { books})%>
 </main>
 
 <%- include("../partials/footer")%>
