@@ -15,7 +15,7 @@ genreRouter.get("/:genreId", genreController.getGenre);
 
 //edit author
 genreRouter.get("/:genreId/edit", genreController.getEditGenre);
-genreRouter.get("/:genreId/edit", genreController.postEditGenre);
+genreRouter.post("/:genreId/edit", genreController.postEditGenre);
 
 //delete genre
 genreRouter.post("/:genreId/delete", genreController.postDeleteGenre);

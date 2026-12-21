@@ -1,16 +1,13 @@
-<%- include('components/header', {})%>
+<%- include('partials/header', {})%>
 <main>
   <ul>
-    <% messages.forEach((message)=>{%>
+    <% links.filter(link => link.href !== "/").forEach((link)=>{%>
     <li>
-      <h3><%= message.username%></h3>
-      <p><%= message.text%></p>
-      <time datetime="<%= message.added.toISOString() %>"
-        ><%= formatDate(message.added)%></time
-      >
-      <a href="/messages/<%= message.id%>">Open</a>
+      <a href="<%= link.href%>">
+        <h3><%= link.text%></h3>
+      </a>
     </li>
     <%})%>
   </ul>
 </main>
-<%- include('components/footer', {})%>
+<%- include('partials/footer', {})%>

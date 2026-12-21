@@ -15,7 +15,7 @@ publisherRouter.get("/:publisherId", publisherController.getPublisher);
 
 //edit publisher
 publisherRouter.get("/:publisherId/edit", publisherController.getEditPublisher);
-publisherRouter.get(
+publisherRouter.post(
   "/:publisherId/edit",
   publisherController.postEditPublisher,
 );

@@ -15,7 +15,7 @@ authorRouter.get("/:authorId", authorController.getAuthor);
 
 //edit author
 authorRouter.get("/:authorId/edit", authorController.getEditAuthor);
-authorRouter.get("/:authorId/edit", authorController.postEditAuthor);
+authorRouter.post("/:authorId/edit", authorController.postEditAuthor);
 
 //delete author
 authorRouter.post("/:authorId/delete", authorController.postDeleteAuthor);
