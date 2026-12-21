@@ -1,48 +1,121 @@
-<form method="post" action="/book/new">
-  <label for="title">
-    Title
-    <input
-      type="text"
-      name="title"
-      id="title"
-      minlength="2"
-      maxlength="255"
-      placeholder="Book title"
-      value="<%= %>"
-    />
-    <!-- should it be locals.body.title to get what was typed before? -->
-  </label>
-  <label for="isbn">
-    ISBN
-    <input
-      type="text"
-      name="isbn"
-      id="isbn"
-      minlength="13"
-      placeholder="ISBN"
-      value="<%= %>"
-    />
-  </label>
-  <label for="year_published">
-    Published
-    <input
-      type="date"
-      name="year_published"
-      id="year_published"
-      max="9999"
-      min="1000"
-      placeholder="1829"
-      value="<%= %>"
-    />
-  </label>
-  <label for="stock">
-    Stock
-    <input type="number" name="stock" id="stock" min="0" value="<%= %>" />
-  </label>
-  <label for="price">
-    Price
-    <input type="number" name="price" id="price" min="0" value="<%= %>" />
-  </label>
-  <%%> // loop through publishers here <%%> <%%> // loop through authors here
-  <%%> <%%> // loop through genres here <%%>
-</form>
+<%- include("../partials/header")%>
+
+<%const editing = Boolean(locals.book?.id)%>
+
+<main>
+  <h1><% editing ? "Edit Book" : "New Book"%></h1>
+  <%- include("../partials/errors)%>
+  <form
+    method="post"
+    action="<% editing ? `/book/${book.id}/edit` : `/book/new`%>"
+  >
+    <label for="title">
+      Title
+      <input
+        type="text"
+        name="title"
+        id="title"
+        minlength="2"
+        maxlength="255"
+        placeholder="Book title"
+        value="<%= locals.book?.title ?? "" %>"
+        required
+      />
+      <!-- should it be locals.body.title to get what was typed before? -->
+    </label>
+    <label for="isbn">
+      ISBN
+      <input
+        type="text"
+        name="isbn"
+        id="isbn"
+        minlength="13"
+        placeholder="ISBN"
+        value="<%= locals.book?.isbn ?? " %>"
+      />
+    </label>
+    <label for="yearPublished">
+      Published
+      <input
+        type="number"
+        name="yearPublished"
+        id="yearPublished"
+        min="1000"
+        max="<%= new Date().getFullyear() %>"
+        step="1"
+        placeholder="1829"
+        value="<%= locals.book?.yearPublished?? " %>"
+      />
+    </label>
+    <label for="stock">
+      Stock
+      <input
+        type="number"
+        name="stock"
+        id="stock"
+        min="0"
+        value="<%= locals.book?.stock ?? 0%>"
+        required
+      />
+    </label>
+    <label for="price">
+      Price ($)
+      <input
+        type="number"
+        name="price"
+        id="price"
+        min="0"
+        max="9999.99"
+        step="0.01"
+        value="<%= %>"
+        required
+      />
+    </label>
+    <label for="publisherId">
+      Publisher
+      <select name="publisherId" id="publisherId">
+        <option value="">No publisher</option>
+        <%= publishers.forEach((publisher)=>{%>
+        <option
+          value="<%= publisher.id%>"
+          <% locals.book?publisherId == publisher.id ? "Selected" : ""%>
+        >
+          <%= publisher.name%>
+        </option>
+        <%})%>
+      </select>
+    </label>
+    <fieldset>
+      <legend>Authors (at least one)</legend>
+      <% authors.forEach((author)=>{%>
+      <label for="authorIds">
+        <input
+          type="checkbox"
+          name="authorIds"
+          id="authorIds"
+          value="<%= author.id %>"
+          <%locals.book?.authorIds?.include(author.id) ? "checked" : "" %>
+          required
+        /><%= author.name%>
+      </label>
+      <%})%>
+    </fieldset>
+
+    <fieldset>
+      <legend>Genres</legend>
+      <% genres.forEach((genre)=>{%>
+      <label for="genrerIds">
+        <input
+          type="checkbox"
+          name="genrerIds"
+          id="genrerIds"
+          value="<%= genre.id %>"
+          <%locals.book?.genrerIds?.include(genre.id) ? "checked" : "" %>
+          required
+        /><%= genre.name%>
+      </label>
+      <%})%>
+    </fieldset>
+  </form>
+</main>
+<%- include("../partials/header")%>
