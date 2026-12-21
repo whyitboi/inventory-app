@@ -1,11 +1,12 @@
 import * as bookQuery from "../db/queries/books.js";
+import * as constants from "../config/constants.js";
 import * as authorQuery from "../db/queries/authors.js";
 import * as genreQuery from "../db/queries/genres.js";
 import * as publisherQuery from "../db/queries/publishers.js";
 import { param, body, matchedData, validationResult } from "express-validator";
 import { CustomNotFoundError, ConflictError } from "../errors/CustomErrors.js";
 
-const MAX_INT = 9999999;
+const MAX_INT = constants.MAX_INT;
 const validateBookId = [
   param("bookId").isInt({ min: 1, max: MAX_INT }).toInt(),
 ];
