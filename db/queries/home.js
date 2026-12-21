@@ -11,6 +11,8 @@ export const getCounts = async () => {
 };
 
 export const getRecentBooks = async () => {
-  const { rows } = await pool.query(`SELECT * FROM books ORDER BY id DESC`);
+  const { rows } = await pool.query(
+    `SELECT * FROM books ORDER BY id DESC LIMIT 5`,
+  );
   return rows;
 };

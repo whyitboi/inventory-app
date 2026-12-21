@@ -1,17 +1,17 @@
 import { Router } from "express";
 import * as indexQuery from "../db/queries/home.js";
+import { getAllGenres } from "../db/queries/genres.js";
 
 export const indexRouter = Router();
 
 indexRouter.get("/", async (req, res) => {
-  const { books, authors, genres, publishers } = await indexQuery.getCounts();
+  const counts = await indexQuery.getCounts();
   const recentBooks = await indexQuery.getRecentBooks();
+  const genres = await getAllGenres();
   res.render("index", {
     title: "Home",
-    bookCount: books,
-    authourCount: authors,
-    genreCount: genres,
-    publisherCount: publishers,
+    counts,
     recentBooks,
+    genres,
   });
 });
