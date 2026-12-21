@@ -1,0 +1,18 @@
+<a href="<%= basePath%>/new"
+  >Add
+  <%= pageNoun%></a
+>
+<%if (items.length === 0){%>
+<p>
+  No
+  <%= pageNoun %>
+</p>
+<%} else {%>
+<ul>
+  <% items.forEach((item)=>{%>
+  <li>
+    <a href="<%= basePath%>/<%= item.id%>"><%= item.name%></a>
+  </li>
+  <%})%>
+</ul>
+<%}%>
