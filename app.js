@@ -2,7 +2,12 @@ import express from "express";
 import { format } from "date-fns";
 
 import { CustomNotFoundError } from "./errors/CustomErrors.js";
-import { indexRouter } from "./routes/indexRouter.js";
+import { indexRouter } from "./routes/indexRoutes.js";
+import { genreRouter } from "./routes/genreRoutes.js";
+import { bookRouter } from "./routes/bookRoutes.js";
+import { authorRouter } from "./routes/authorRoutes.js";
+import { publisherRouter } from "./routes/publisherRoutes.js";
+
 import path from "node:path";
 
 const port = process.env.PORT ?? 8080;
@@ -29,6 +34,10 @@ app.set("view engine", "ejs");
 
 //Routers
 app.use("/", indexRouter);
+app.use("/genre", genreRouter);
+app.use("/book", bookRouter);
+app.use("/author", authorRouter);
+app.use("/publisher", publisherRouter);
 
 //Start server
 app.listen(port, (error) => {
