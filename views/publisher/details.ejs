@@ -1,10 +1,10 @@
 <%- include("../partials/header")%>
 
 <main>
-  <h1><%= genre.name %></h1>
+  <h1><%= publisher.name %></h1>
   <%- include("../partials/errors")%>
-  <a href="/genre/<%= genre.id%>/edit">Edit </a>
-  <%- include("../partials/deleteForm", {action: `/genre/${genre.id}/delete`, label: "Delete genre"})%>
+  <a href="/publisher/<%= publisher.id%>/edit">Edit </a>
+  <%- include("../partials/deleteForm", {action: `/publisher/${publisher.id}/delete`, label: "Delete publisher"})%>
 
   <h2>Books</h2>
   <%- include("../partials/bookList", {books})%>

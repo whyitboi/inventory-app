@@ -1,13 +1,13 @@
 <%- include("../partials/header")%>
-<% const editing = Boolean(locals.genre?.id)%>
+<% const editing = Boolean(locals.publisher?.id)%>
 <main>
-  <h1><%= editing ? "Edit genre" : "New genre" %></h1>
+  <h1><%= editing ? "Edit publisher" : "New publisher" %></h1>
   <%- include("../partials/errors")%>
-  <%- include("../partials/nameForm", {action: editing ? `/genre/${genre.id}/edit` : `/genre/new`, 
-        label: "Genre name",
-        value: locals.genre?.name ?? "",
+  <%- include("../partials/nameForm", {action: editing ? `/publisher/${publisher.id}/edit` : `/publisher/new`, 
+        label: "Publisher name",
+        value: locals.publisher?.name ?? "",
         minlength: 4,
-        maxlength: 30
+        maxlength: 255
     })%>
 </main>
 <%- include("../partials/footer")%>
