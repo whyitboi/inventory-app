@@ -11,11 +11,11 @@ genreRouter.get("/new", genreController.getNewGenre);
 genreRouter.post("/new", genreController.postNewGenre);
 
 //genre details
-genreRouter.get("/:authorId", genreController.getGenre);
+genreRouter.get("/:genreId", genreController.getGenre);
 
 //edit author
-genreRouter.get("/:authorId/edit", genreController.getEditGenre);
-genreRouter.get("/:authorId/edit", genreController.postEditGenre);
+genreRouter.get("/:genreId/edit", genreController.getEditGenre);
+genreRouter.get("/:genreId/edit", genreController.postEditGenre);
 
 //delete genre
-genreRouter.post("/authorId/delete", genreController.postDeleteGenre);
+genreRouter.post("/:genreId/delete", genreController.postDeleteGenre);
