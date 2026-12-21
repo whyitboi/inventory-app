@@ -1,0 +1,48 @@
+<form method="post" action="/book/new">
+  <label for="title">
+    Title
+    <input
+      type="text"
+      name="title"
+      id="title"
+      minlength="2"
+      maxlength="255"
+      placeholder="Book title"
+      value="<%= %>"
+    />
+    <!-- should it be locals.body.title to get what was typed before? -->
+  </label>
+  <label for="isbn">
+    ISBN
+    <input
+      type="text"
+      name="isbn"
+      id="isbn"
+      minlength="13"
+      placeholder="ISBN"
+      value="<%= %>"
+    />
+  </label>
+  <label for="year_published">
+    Published
+    <input
+      type="date"
+      name="year_published"
+      id="year_published"
+      max="9999"
+      min="1000"
+      placeholder="1829"
+      value="<%= %>"
+    />
+  </label>
+  <label for="stock">
+    Stock
+    <input type="number" name="stock" id="stock" min="0" value="<%= %>" />
+  </label>
+  <label for="price">
+    Price
+    <input type="number" name="price" id="price" min="0" value="<%= %>" />
+  </label>
+  <%%> // loop through publishers here <%%> <%%> // loop through authors here
+  <%%> <%%> // loop through genres here <%%>
+</form>
