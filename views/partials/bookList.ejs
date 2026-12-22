@@ -5,9 +5,9 @@
   <% books.forEach((book) =>{%>
   <li>
     <a href="/book/<%= book.id %>"><%= book.title %></a>
-    <span
-      >$
-      <%= book.price %></span
+    <span>
+      <%= book.price %>
+      <%= currency %></span
     >
     <span
       ><%= book.stock > 0 ? `${book.stock} in stock` : `Out of stock` %></span

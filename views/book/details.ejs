@@ -13,7 +13,10 @@
   <!-- use description list -->
   <dl>
     <dt>Price</dt>
-    <dd><%= book.price%></dd>
+    <dd>
+      <%= book.price%>
+      <%= currency%>
+    </dd>
     <% if(book.year_published){%>
     <dt>Published</dt>
     <dd><%= book.year_published%></dd>

@@ -18,6 +18,7 @@ app.use(express.static(assetPath));
 app.use(express.urlencoded({ extended: true }));
 
 app.locals.formatDate = (date) => format(date, "dd MMM yyyy h:mm a");
+app.locals.currency = "solaris";
 
 //nav links
 app.locals.links = [
