@@ -27,13 +27,17 @@
     <%}%>
     <dt>Stock</dt>
     <dd><%= book.stock > 0 ? `${book.stock} in stock` : `Out of stock`%></dd>
+    <dt>Publisher</dt>
+    <dd>
+      <% if (book.publisher_id) {%>
+      <a href="/publisher/<%= book.publisher_id%>">
+        <%= book.publisher_name%></a
+      >
+      <%} else {%>
+      <p>No publisher</p>
+      <%}%>
+    </dd>
   </dl>
-
-  <% if (book.publisher_id) {%>
-  <a href="/publisher/<%= book.publisher_id%>"> <%= book.publisher_name%></a>
-  <%} else {%>
-  <p>No publisher</p>
-  <%}%>
 
   <h2>Authors</h2>
   <ul>
