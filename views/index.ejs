@@ -1,5 +1,108 @@
 <%- include('partials/header', {})%>
 <main>
+  <h1>Home of the Galactic Library</h1>
+  <p>
+    Science fiction from Dune to The Three-Body Problem. Browse the shelves or
+    add to the collection
+  </p>
+  <div>
+    <a href="/book">Browse books</a>
+    <a href="/book/new">Add a book</a>
+  </div>
+
+  <h2>Shop by genre</h2>
+  <ul>
+    <% genres.forEach((genre)=>{ %>
+    <li>
+      <a href="/genre/<%= genre.id %>"><%= genre.name%></a>
+    </li>
+    <%})%>
+  </ul>
+
+  <h2>Explore</h2>
+  <ul>
+    <li>
+      <a href="/book"
+        ><div>
+          <h3>Books</h3>
+          <span
+            ><%= counts.books %>
+            titles</span
+          >
+        </div></a
+      >
+    </li>
+    <li>
+      <a href="/author"
+        ><div>
+          <h3>Authors</h3>
+          <span
+            ><%= counts.authors %>
+            writers</span
+          >
+        </div></a
+      >
+    </li>
+    <li>
+      <a href="/genre"
+        ><div>
+          <h3>Genres</h3>
+          <span
+            ><%= counts.genres %>
+            categories</span
+          >
+        </div></a
+      >
+    </li>
+    <li>
+      <a href="/publisher"
+        ><div>
+          <h3>Publishers</h3>
+          <span
+            ><%= counts.publishers %>
+            publishers</span
+          >
+        </div></a
+      >
+    </li>
+  </ul>
+
+  <h2>Recently Added</h2>
+  <% if(recentBooks.length === 0){ %>
+  <p>No books yet</p>
+  <% }else { %>
+  <div>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col">Price</th>
+          <th scope="col">Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentBooks.forEach((book)=> { %>
+        <tr>
+          <td>
+            <a href="/book/<%= book.id %>"><%= book.title %></a>
+          </td>
+          <td><%= book.price%></td>
+          <td>
+            <% if(book.Stock > 0){ %>
+            <span
+              ><%= book.stock %>
+              in stock</span
+            >
+            <% }else { %>
+            <span>Out ofstock</span>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
   <ul>
     <% links.filter(link => link.href === "/book" || link.href === "/author" ).forEach((link)=>{%>
     <li>
