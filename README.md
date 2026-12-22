@@ -1,1 +1,1 @@
-# Sci-Books Iinventory App
+# Sci-Books Inventory App

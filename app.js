@@ -1,5 +1,4 @@
 import express from "express";
-import { format } from "date-fns";
 
 import { CustomNotFoundError } from "./errors/CustomErrors.js";
 import { indexRouter } from "./routes/indexRoutes.js";
@@ -16,8 +15,6 @@ const app = express();
 const assetPath = path.join(import.meta.dirname, "public");
 app.use(express.static(assetPath));
 app.use(express.urlencoded({ extended: true }));
-
-app.locals.formatDate = (date) => format(date, "dd MMM yyyy h:mm a");
 app.locals.currency = "solaris";
 
 //nav links
@@ -51,6 +48,10 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.statusCode || 500).send(err.message);
+  const status = err.statusCode || 500;
+  const message =
+    status === 500
+      ? "Something went wrong. Please try again later"
+      : err.message;
+  res.status(status).send(message);
 });
