@@ -40,7 +40,12 @@ export const getGenre = [
     const genre = await genreQuery.getGenreById(genreId);
     if (!genre) throw new CustomNotFoundError("Genre not found");
     const books = await genreQuery.getBooksByGenreId(genreId);
-    res.render("genre/details", { title: page.text, genre, books });
+    res.render("genre/details", {
+      title: genre.name,
+      section: page.text,
+      genre,
+      books,
+    });
   },
 ];
 

@@ -85,7 +85,13 @@ export const getBook = [
     const authors = await bookQuery.getAuthorsByBookId(bookId);
     const genres = await bookQuery.getGenresByBookId(bookId);
 
-    res.render("book/details", { title: page.text, book, authors, genres });
+    res.render("book/details", {
+      title: book.title,
+      section: page.text,
+      book,
+      authors,
+      genres,
+    });
   },
 ];
 

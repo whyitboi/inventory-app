@@ -43,7 +43,12 @@ export const getPublisher = [
 
     const books = await publisherQuery.getBooksByPublisherId(publisherId);
 
-    res.render("publisher/details", { title: page.text, publisher, books });
+    res.render("publisher/details", {
+      title: publisher.name,
+      section: page.text,
+      publisher,
+      books,
+    });
   },
 ];
 

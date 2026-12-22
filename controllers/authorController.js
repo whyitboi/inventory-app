@@ -41,7 +41,12 @@ export const getAuthor = [
 
     const books = await authorQuery.getBooksByAuthorId(authorId);
 
-    res.render("author/details", { title: page.text, author, books });
+    res.render("author/details", {
+      title: author.name,
+      section: page.text,
+      author,
+      books,
+    });
   },
 ];
 
@@ -119,7 +124,8 @@ export const postDeleteAuthor = [
         const author = await authorQuery.getAuthorById(authorId);
         const books = await authorQuery.getBooksByAuthorId(authorId);
         return res.status(409).render("author/details", {
-          title: page.text,
+          title: author.name,
+          section: page.text,
           author,
           books,
           errors: [{ msg: error.message }],
